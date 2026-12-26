@@ -26,6 +26,13 @@ The core import code was based on http://djangosnippets.org/snippets/633/ by Jon
 It adds character encoding handling, model field and column autodetection, admin interface,
 custom command etc.
 
+Version 3.4 - Dec 2026
+----------------------
+
+#. Harden admin imports: delegated staff imports now require explicit allowlisting and model permissions.
+#. Require related-model permissions when CSV imports can create missing foreign-key rows.
+#. Restrict auth models (auth.User, auth.Group, auth.Permission) to superuser-only imports.
+
 Version 3.3 - Sept 2026
 -----------------------
 
@@ -159,6 +166,30 @@ Admin interface import
 
 Just add a csvimport item, fill in the form and submit.
 Failed import rows are added to the log field.
+
+Admin interface import permissions (3.4+)
+----------------------------------------
+
+Delegated (non-superuser) staff imports now require explicit allowlisting and
+model permissions. To enable a staff importer:
+
+#. Add ``CSVIMPORT_MODELS`` in your Django settings, e.g.::
+
+       CSVIMPORT_MODELS = ["inventory.Product", "inventory.Category"]
+
+#. In the Django admin, grant the user or group these permissions:
+
+   - ``csvimport.add_csvimport``
+   - ``<app>.add_<model>`` for the target model
+   - ``<app>.change_<model>`` if your import includes the primary-key field
+     (so it can overwrite existing rows)
+   - For any foreign-key field that can create related rows, also grant
+     ``<related_app>.add_<related_model>`` and include that related model in
+     ``CSVIMPORT_MODELS``.
+
+Auth models (``auth.User``, ``auth.Group``, ``auth.Permission``) are always
+superuser-only. If a delegated importer starts failing after upgrading to 3.4,
+check that your allowlist and permissions match the models the CSV can write.
 
 Demonstration installation instructions
 ---------------------------------------

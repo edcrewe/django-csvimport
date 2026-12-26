@@ -2,7 +2,7 @@ import os
 
 from setuptools import find_packages, setup
 
-version = "3.3"
+version = "3.4"
 
 with open("README.rst", "r") as fp:
     csvimport_description = fp.read() + "\n"

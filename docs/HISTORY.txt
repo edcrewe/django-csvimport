@@ -3,6 +3,13 @@ Changelog
 
 Contributors listed as [github.com username] where they are on github
 
+3.4 - Security hardening for admin imports - Dec 2026
+-----------------------------------------------------
+
+#. Enforce explicit model allowlists for delegated admin imports
+#. Require target and related-model permissions for admin imports that can write data
+#. Restrict auth models (auth.User, auth.Group, auth.Permission) to superuser-only imports
+
 3.3 - Compatibility and reliability updates - Sept 2026
 --------------------------------------------------------
 
