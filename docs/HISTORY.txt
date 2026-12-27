@@ -10,6 +10,8 @@ Contributors listed as [github.com username] where they are on github
 #. Require target and related-model permissions for admin imports that can write data
 #. Restrict auth models (auth.User, auth.Group, auth.Permission) to superuser-only imports
 
+[Nuryudi BREAKDOWN]
+
 3.3 - Compatibility and reliability updates - Sept 2026
 --------------------------------------------------------
 
