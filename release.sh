@@ -26,14 +26,16 @@ fi
 TAG_SHA=$(git rev-parse "$VERSION")
 HEAD_SHA=$(git rev-parse HEAD)
 if [[ "$TAG_SHA" != "$HEAD_SHA" ]]; then
-  echo "Warning: tag $VERSION does not point at HEAD"
+  if [[ -z "${RELEASE_ALLOW_TAG_MISMATCH:-}" ]]; then
+    echo "Warning: tag $VERSION does not point at HEAD"
+  fi
 fi
 
 rm -rf dist build
-python -m build
+python3 -m build
 
 NOTES_FILE=$(mktemp)
-VERSION="$VERSION" python - <<'PY' > "$NOTES_FILE"
+VERSION="$VERSION" python3 - <<'PY' > "$NOTES_FILE"
 import os
 import pathlib
 
@@ -59,12 +61,20 @@ for line in history[start + 2 :]:
 print("\n".join(notes).strip() + "\n")
 PY
 
+echo "To do the release run ..."
+echo "gh auth login"
+echo "gh release create $VERSION --title $VERSION --notes-file $NOTES_FILE"
+
+echo "python3 -m twine upload dist/*"
+exit
+
+# Can be a hassle to get script to authenticate to github - so do manually as detailed above
 if gh release view "$VERSION" >/dev/null 2>&1; then
   echo "GitHub release $VERSION already exists"
 else
   gh release create "$VERSION" --title "$VERSION" --notes-file "$NOTES_FILE"
 fi
 
-python -m twine upload dist/*
+python3 -m twine upload dist/*
 
 rm -f "$NOTES_FILE"
